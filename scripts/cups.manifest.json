@@ -1,0 +1,16 @@
+{
+  "_comment": "Single source of truth for the cup-image build. Player cups come from the collector app's clean studio renders (verified against McDonald's official press art). Grimace's collector render is watermarked, so scripts/prep_grimace.py paints the watermark out first -> assets/src-grimace-clean.png. Run: python scripts/prep_grimace.py && python scripts/build_cups.py",
+  "assets_dir": "assets",
+  "out_dir": "cups",
+  "cups": [
+    { "id": "pulisic",    "no": 1, "url": "https://thecollectorapp.co.uk/images/products/6a208c33b9b9e.png" },
+    { "id": "son",        "no": 2, "url": "https://thecollectorapp.co.uk/images/products/6a208c5ed4e01.png" },
+    { "id": "yamal",      "no": 3, "url": "https://thecollectorapp.co.uk/images/products/6a208bdd3a9b3.png" },
+    { "id": "davies",     "no": 4, "url": "https://thecollectorapp.co.uk/images/products/6a208cc6b44fc.png" },
+    { "id": "gimenez",    "no": 5, "url": "https://thecollectorapp.co.uk/images/products/6a208f79b2ff1.png" },
+    { "id": "beckham",    "no": 6, "url": "https://thecollectorapp.co.uk/images/products/6a208af4783f7.png" },
+    { "id": "ronaldinho", "no": 7, "url": "https://thecollectorapp.co.uk/images/products/6a208c93d0e6d.png" },
+    { "id": "henry",      "no": 8, "url": "https://thecollectorapp.co.uk/images/products/6a208bfbd8182.png" },
+    { "id": "grimace",    "no": 9, "source": "assets/src-grimace-clean.png", "_from": "https://thecollectorapp.co.uk/images/products/6a206ca12c3b0.png (watermark removed by prep_grimace.py)" }
+  ]
+}

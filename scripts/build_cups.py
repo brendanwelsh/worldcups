@@ -57,11 +57,24 @@ def fetch(url: str, dest: Path) -> Path:
     if dest.exists() and dest.stat().st_size > 0:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    print(f"  ↓ downloading {url}")
+    print(f"  .. downloading {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 mcd-cups-build"})
     with urllib.request.urlopen(req, timeout=60) as r:
         dest.write_bytes(r.read())
     return dest
+
+
+_SESSION = None
+
+
+def _session():
+    """Cache a rembg session. isnet-general-use keeps the whole white cup;
+    the default u2net model mistakes the white cup body for background."""
+    global _SESSION
+    if _SESSION is None:
+        from rembg import new_session
+        _SESSION = new_session("isnet-general-use")
+    return _SESSION
 
 
 def remove_bg(img: Image.Image):
@@ -73,7 +86,7 @@ def remove_bg(img: Image.Image):
         return img.convert("RGBA")
     buf = io.BytesIO()
     img.convert("RGBA").save(buf, format="PNG")
-    out = remove(buf.getvalue())
+    out = remove(buf.getvalue(), session=_session())
     return Image.open(io.BytesIO(out)).convert("RGBA")
 
 
@@ -119,10 +132,10 @@ def build_cup(cup: dict, cfg: dict, use_rembg: bool):
     elif cup.get("source"):
         src = ROOT / cup["source"]
         if not src.exists():
-            print(f"  ✗ {slug}: source not found: {src}")
+            print(f"  [skip] {slug}: source not found: {src}")
             return
     else:
-        print(f"  ✗ {slug}: manifest entry needs 'url' or 'source'")
+        print(f"  [skip] {slug}: manifest entry needs 'url' or 'source'")
         return
 
     img = Image.open(src)
@@ -138,7 +151,7 @@ def build_cup(cup: dict, cfg: dict, use_rembg: bool):
 
     out = out_dir / f"cup-{no:02d}-{slug}.png"
     img.save(out)
-    print(f"  ✓ {out.relative_to(ROOT)}  ({img.size[0]}×{img.size[1]})")
+    print(f"  [ok] {out.relative_to(ROOT)}  ({img.size[0]}x{img.size[1]})")
 
 
 def main(argv: list[str]):

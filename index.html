@@ -122,14 +122,14 @@
   .section-head .hint { color: var(--ink-faint); font-size: 13px; }
 
   .grid {
-    display: grid; gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
   }
   .card {
     position: relative; background: var(--card); border: 1px solid var(--line);
     border-radius: var(--radius); overflow: hidden; cursor: pointer;
     transition: transform .15s, border-color .15s, box-shadow .15s;
     display: flex; flex-direction: column;
+    flex: 1 1 240px; max-width: 300px;
   }
   .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #3a3e4c; }
   .card.selected { border-color: var(--mcd-gold); box-shadow: 0 0 0 1px var(--mcd-gold), var(--shadow); }
@@ -175,8 +175,8 @@
     background: var(--card-2); position: sticky; left: 0; z-index: 1; white-space: nowrap;
   }
   .col-player { min-width: 150px; }
-  .col-head-img { width: 74px; height: 74px; margin: 0 auto 8px; display: grid; place-items: center; }
-  .col-head-img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+  .col-head-img { height: 96px; margin: 0 auto 12px; display: flex; align-items: flex-end; justify-content: center; }
+  .col-head-img img { height: 96px; width: auto; max-width: 130px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
   .col-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; }
   .col-sub { font-size: 12px; color: var(--ink-faint); font-weight: 400; }
   .col-remove {
@@ -391,9 +391,12 @@ function renderCompare() {
 
   const statusRow = `<tr><th>Status</th>` + chosen.map(p => {
     const active = p.status === "active";
+    const eliminated = active && /eliminat|out/i.test(p.teamStatus || "");
     const txt = active ? (p.teamStatus || "In the tournament")
                        : ((p.funny && p.funny.badge) || "Off the pitch");
-    const color = active ? "var(--active)" : (p.status === "grimace" ? "var(--grimace)" : "var(--mcd-gold)");
+    const color = eliminated ? "var(--mcd-red)"
+                : active ? "var(--active)"
+                : (p.status === "grimace" ? "var(--grimace)" : "var(--mcd-gold)");
     return `<td><span class="status-pill" style="background:${color}22;color:${color};border:1px solid ${color}66">${txt}</span></td>`;
   }).join("") + `</tr>`;
 
