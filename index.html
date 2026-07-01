@@ -74,6 +74,8 @@
   table.stat thead th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; background: var(--card-2); }
   table.stat tbody tr:last-child td { border-bottom: 0; }
   table.stat tbody tr.rowhi td { background: rgba(255,199,44,.05); }
+  table.stat tbody tr.rowhi.meme td { background: rgba(154,120,224,.11); }
+  table.stat tbody tr.meme .val.g { color: #cbb2f5; }
   .c-rank { width: 40px; color: var(--ink-faint); font-family: var(--disp); font-weight: 700; }
   .c-rank .medal { font-size: 15px; }
   .c-player { text-align: left !important; }
@@ -151,7 +153,7 @@
   <section id="leaderboardSection">
     <div class="section-head">
       <h2 class="reveal">Leaderboard</h2>
-      <span class="hint reveal" style="--i:1">The five cup players actually at the World Cup, ranked by output.</span>
+      <span class="hint reveal" style="--i:1">Grimace insisted on top. The five actual players are ranked by output below.</span>
     </div>
     <div class="panel reveal" style="--i:2"><div class="tscroll" id="leaderboard"></div></div>
   </section>
@@ -256,8 +258,9 @@ function ranked() {
 }
 function statusPill(p) {
   if (!isActive(p)) {
-    const t = p.status === "mascot" ? "Mascot" : "Retired" + (p.retiredSince ? " ’" + String(p.retiredSince).slice(2) : "");
-    const c = p.status === "mascot" ? "var(--grimace)" : "var(--mcd-gold)";
+    const isMascot = p.status === "mascot";
+    const t = isMascot ? (p.teamStatus || "Mascot") : "Retired" + (p.retiredSince ? " ’" + String(p.retiredSince).slice(2) : "");
+    const c = isMascot ? "var(--grimace)" : "var(--mcd-gold)";
     return `<span class="st-pill" style="background:${c}22;color:${c};border:1px solid ${c}55">${t}</span>`;
   }
   const out = /eliminat|out/i.test(p.teamStatus || "");
@@ -268,17 +271,24 @@ function playerCell(p) {
   return `<div class="pl"><span class="thumb"><img src="${p.cup}" alt="" onerror="this.style.opacity=.25"></span>
     <span class="who"><span class="n">${p.name}</span><span class="m">${p.flag||''} ${p.club||p.country}</span></span></div>`;
 }
+function statCells(p) {
+  return (state.data.statKeys || []).map(k => {
+    const cls = k.key === "goals" ? "val g" : "val";
+    return `<td><span class="${cls}">${fmt(p.stats ? p.stats[k.key] : undefined)}</span></td>`;
+  }).join("");
+}
 function renderLeaderboard() {
   const keys = state.data.statKeys || [];
-  const rows = ranked().map((p, i) => {
+  const meme = state.data.players.find(p => p.meme && p.stats);   // Grimace crashes the top
+  let rows = "";
+  if (meme) {
+    rows += `<tr class="rowhi meme"><td class="c-rank"><span class="medal">🍟</span></td>
+      <td class="c-player">${playerCell(meme)}</td><td>${statusPill(meme)}</td>${statCells(meme)}</tr>`;
+  }
+  rows += ranked().map((p, i) => {
     const medal = ["🥇","🥈","🥉"][i] || (i+1);
-    const cells = keys.map(k => {
-      const v = p.stats[k.key];
-      const cls = k.key === "goals" ? "val g" : "val";
-      return `<td><span class="${cls}">${fmt(v)}</span></td>`;
-    }).join("");
-    return `<tr class="${i===0?'rowhi':''}"><td class="c-rank"><span class="medal">${medal}</span></td>
-      <td class="c-player">${playerCell(p)}</td><td>${statusPill(p)}</td>${cells}</tr>`;
+    return `<tr class="${i===0 && !meme ? 'rowhi' : ''}"><td class="c-rank"><span class="medal">${medal}</span></td>
+      <td class="c-player">${playerCell(p)}</td><td>${statusPill(p)}</td>${statCells(p)}</tr>`;
   }).join("");
   const head = `<tr><th></th><th class="c-player">Player</th><th>Status</th>` +
     keys.map(k => `<th>${k.short}</th>`).join("") + `</tr>`;
@@ -292,7 +302,7 @@ function galBadge(p) {
   return '<span class="badge retired">Legend</span>';
 }
 function galInfo(p) {
-  if (isActive(p)) {
+  if (isActive(p) || (p.meme && p.stats)) {
     const s = p.stats;
     return `<div class="mini">
       <span class="q">Goals<b class="g">${fmt(s.goals)}</b></span>
@@ -335,7 +345,7 @@ function renderCompare() {
   const head = `<tr><th class="c-player">Player</th><th>Status</th>` + keys.map(k => `<th>${k.short}</th>`).join("") + `<th></th></tr>`;
   const rows = chosen.map(p => {
     const cells = keys.map(k => {
-      if (!isActive(p)) return `<td><span class="val dim">—</span></td>`;
+      if (!p.stats) return `<td><span class="val dim">—</span></td>`;
       const cls = k.key === "goals" ? "val g" : "val";
       return `<td><span class="${cls}">${fmt(p.stats[k.key])}</span></td>`;
     }).join("");

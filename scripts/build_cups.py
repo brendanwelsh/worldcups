@@ -90,53 +90,55 @@ def remove_bg(img: Image.Image):
     return Image.open(io.BytesIO(out)).convert("RGBA")
 
 
-def clean_alpha(img: Image.Image) -> Image.Image:
-    """Remove stray rembg specks that would inflate the bounding box, WITHOUT
-    eating the cup's translucent (low-alpha) top rim. We build the silhouette at a
-    very low alpha threshold and morphologically close it so the faint rim stays
-    connected to the body, keep only that largest silhouette, then restore the
-    ORIGINAL alpha inside it (preserving the see-through rim and soft edges)."""
+def _flood_bg(rgb):
+    """Boolean mask of the smooth studio background: flood-fill inward from the
+    four corners + the two vertical mid-sides (all guaranteed background, never on
+    the cup), following the gentle gradient. Everything the fill DOESN'T reach is
+    the cup."""
+    import numpy as np, cv2
+    h, w = rgb.shape[:2]
+    m = np.zeros((h + 2, w + 2), np.uint8)
+    tol = (16, 16, 16)
+    flags = 4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY
+    for s in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (0, h // 2), (w - 1, h // 2)]:
+        cv2.floodFill(rgb.copy(), m, s, 0, tol, tol, flags)
+    return m[1:-1, 1:-1] > 0
+
+
+def cutout(img: Image.Image, isnet: Image.Image, heavy_top: bool = False) -> Image.Image:
+    """Build a FULL-cup silhouette and back it with white.
+
+    isnet alone reliably gets the cup body but clips the translucent top rim and
+    sometimes the rounded base; a background flood-fill gets the whole outline but
+    is ambiguous at the near-white rim. We UNION the two so we keep the entire cup
+    (rim + base), keep the largest blob, fill interior holes, smooth, then set that
+    as the alpha over a WHITE fill so the clear rim reads white on the dark theme
+    with no backdrop panel. heavy_top extra-smooths a white-on-white ragged rim
+    (Beckham, whose source is shot on white)."""
     try:
         import numpy as np, cv2
     except ImportError:
-        return img
-    r, g, b, a = img.convert("RGBA").split()
-    arr = np.array(a)
-    sil = (arr > 4).astype("uint8")                                   # include faint rim
-    sil = cv2.morphologyEx(sil, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))  # bridge gaps
-    n, labels, stats, _ = cv2.connectedComponentsWithStats(sil, 8)
+        return img.convert("RGBA")
+    rgb = np.array(img.convert("RGB"))
+    h, w = rgb.shape[:2]
+    isnet_a = np.array(isnet.convert("RGBA").split()[-1])
+    fg = (~_flood_bg(rgb)).astype("uint8") * 255
+    uni = cv2.bitwise_or(fg, (isnet_a > 4).astype("uint8") * 255)      # keep faint rim
+    uni = cv2.morphologyEx(uni, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))  # drop tiny specks
+    n, lab, st, _ = cv2.connectedComponentsWithStats((uni > 0).astype("uint8"), 8)
     if n > 1:
-        biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        arr = np.where(labels == biggest, arr, 0).astype("uint8")     # drop far specks only
-    return Image.merge("RGBA", (r, g, b, Image.fromarray(arr)))
-
-
-def white_back(img: Image.Image) -> Image.Image:
-    """Make the cup fully opaque with a WHITE fill behind it, so the clear-plastic
-    top rim reads as white on a dark background (the site shows cups with no panel
-    behind them). Builds a clean cup silhouette (open to kill stray spikes/haze,
-    close to bridge the faint rim to the body, keep-largest, fill holes, smooth),
-    fills it white, then composites the cup art on top."""
-    try:
-        import numpy as np, cv2
-    except ImportError:
-        return img
-    rgba = img.convert("RGBA")
-    a = np.array(rgba.split()[-1])
-    sil = (a > 6).astype("uint8") * 255
-    sil = cv2.morphologyEx(sil, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
-    sil = cv2.morphologyEx(sil, cv2.MORPH_CLOSE, np.ones((27, 27), np.uint8))
-    n, lab, stats, _ = cv2.connectedComponentsWithStats((sil > 0).astype("uint8"), 8)
-    if n > 1:
-        big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-        sil = np.where(lab == big, 255, 0).astype("uint8")
-    h, w = sil.shape
-    ff = sil.copy(); m = np.zeros((h + 2, w + 2), np.uint8)
-    cv2.floodFill(ff, m, (0, 0), 255)
-    filled = cv2.bitwise_or(sil, cv2.bitwise_not(ff))     # fill interior holes
-    filled = cv2.medianBlur(filled, 7)                    # smooth jagged rim edges
-    filled = cv2.erode(filled, np.ones((3, 3), np.uint8), 1)
-    filled = cv2.GaussianBlur(filled, (3, 3), 0)          # soft anti-aliased edge
+        big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+        uni = np.where(lab == big, 255, 0).astype("uint8")
+    ff = uni.copy(); mm = np.zeros((h + 2, w + 2), np.uint8)
+    cv2.floodFill(ff, mm, (0, 0), 255)
+    filled = cv2.bitwise_or(uni, cv2.bitwise_not(ff))                  # fill interior holes
+    if heavy_top:
+        filled = cv2.morphologyEx(filled, cv2.MORPH_CLOSE, np.ones((7, 31), np.uint8))
+        filled = cv2.medianBlur(filled, 11)
+    else:
+        filled = cv2.medianBlur(filled, 7)                            # smooth jagged edges
+    filled = cv2.GaussianBlur(filled, (3, 3), 0)                       # soft anti-aliased edge
+    rgba = img.convert("RGBA"); rgba.putalpha(Image.fromarray(filled))
     base = np.zeros((h, w, 4), np.uint8); base[..., :3] = 255; base[..., 3] = filled
     return Image.alpha_composite(Image.fromarray(base, "RGBA"), rgba)
 
@@ -195,10 +197,8 @@ def build_cup(cup: dict, cfg: dict, use_rembg: bool):
         img = img.crop((x, y, x + w, y + h))
 
     if use_rembg and cup.get("rembg", True):
-        img = remove_bg(img)
-        img = clean_alpha(img)
-        if cup.get("white_back", True):
-            img = white_back(img)
+        isnet = remove_bg(img)
+        img = cutout(img, isnet, heavy_top=cup.get("heavy_top", False))
 
     img = autocrop(img, cup.get("pad", 0.04))
     img = resize(img, cup.get("max_side", 1000))

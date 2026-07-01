@@ -91,6 +91,8 @@
       "id": "grimace", "cupNo": 9, "name": "Grimace",
       "country": "McDonaldland", "flag": "🟣", "club": "Mascot",
       "status": "mascot", "accent": "#7a5cae", "cup": "cups/cup-09-grimace.png",
+      "meme": true, "teamStatus": "Eating McDubs",
+      "stats": { "matches": 69, "goals": 420, "assists": 69, "minutes": 420, "shots": 420 },
       "line": "Not a footballer — a McDonald's icon since 1971."
     }
   ]

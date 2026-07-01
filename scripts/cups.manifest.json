@@ -8,7 +8,7 @@
     { "id": "yamal",      "no": 3, "url": "https://thecollectorapp.co.uk/images/products/6a208bdd3a9b3.png" },
     { "id": "davies",     "no": 4, "url": "https://thecollectorapp.co.uk/images/products/6a208cc6b44fc.png" },
     { "id": "gimenez",    "no": 5, "url": "https://thecollectorapp.co.uk/images/products/6a208f79b2ff1.png" },
-    { "id": "beckham",    "no": 6, "url": "https://thecollectorapp.co.uk/images/products/6a208af4783f7.png" },
+    { "id": "beckham",    "no": 6, "url": "https://thecollectorapp.co.uk/images/products/6a208af4783f7.png", "heavy_top": true },
     { "id": "ronaldinho", "no": 7, "url": "https://thecollectorapp.co.uk/images/products/6a208c93d0e6d.png" },
     { "id": "henry",      "no": 8, "url": "https://thecollectorapp.co.uk/images/products/6a208bfbd8182.png" },
     { "id": "grimace",    "no": 9, "source": "assets/src-grimace-clean.png", "_from": "https://thecollectorapp.co.uk/images/products/6a206ca12c3b0.png (watermark removed by prep_grimace.py)" }
