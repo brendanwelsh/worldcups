@@ -90,6 +90,27 @@ def remove_bg(img: Image.Image):
     return Image.open(io.BytesIO(out)).convert("RGBA")
 
 
+def clean_alpha(img: Image.Image) -> Image.Image:
+    """Remove stray rembg specks that would inflate the bounding box, WITHOUT
+    eating the cup's translucent (low-alpha) top rim. We build the silhouette at a
+    very low alpha threshold and morphologically close it so the faint rim stays
+    connected to the body, keep only that largest silhouette, then restore the
+    ORIGINAL alpha inside it (preserving the see-through rim and soft edges)."""
+    try:
+        import numpy as np, cv2
+    except ImportError:
+        return img
+    r, g, b, a = img.convert("RGBA").split()
+    arr = np.array(a)
+    sil = (arr > 4).astype("uint8")                                   # include faint rim
+    sil = cv2.morphologyEx(sil, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))  # bridge gaps
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(sil, 8)
+    if n > 1:
+        biggest = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        arr = np.where(labels == biggest, arr, 0).astype("uint8")     # drop far specks only
+    return Image.merge("RGBA", (r, g, b, Image.fromarray(arr)))
+
+
 def autocrop(img: Image.Image, pad_frac: float) -> Image.Image:
     """Trim to the non-transparent (or non-white) bounding box, then pad."""
     rgba = img.convert("RGBA")
@@ -145,6 +166,7 @@ def build_cup(cup: dict, cfg: dict, use_rembg: bool):
 
     if use_rembg and cup.get("rembg", True):
         img = remove_bg(img)
+        img = clean_alpha(img)
 
     img = autocrop(img, cup.get("pad", 0.04))
     img = resize(img, cup.get("max_side", 1000))
