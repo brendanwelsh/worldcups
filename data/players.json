@@ -1,194 +1,97 @@
 {
   "meta": {
     "kicker": "McDonald's × FIFA World Cup 26",
-    "subtitle": "Nine collectible cups. Eight footballers and a big purple guy. Here's how each one is <em>actually</em> doing at the 2026 World Cup — side by side.",
+    "subtitle": "Nine collectible cups. Five of these players are actually at the 2026 World Cup — here's how they're doing, live.",
     "promo": "McDonald's FIFA World Cup 26 Collector's Cups",
     "promoStart": "June 4, 2026",
     "tournament": "FIFA World Cup 26 · 🇺🇸 🇨🇦 🇲🇽",
-    "statsAsOf": "June 30, 2026",
-    "tournamentStage": "Round of 32 (group stage complete)",
+    "statsAsOf": "July 1, 2026",
+    "live": {
+      "provider": "ESPN",
+      "statsUrl": "https://sports.core.api.espn.com/v2/sports/soccer/leagues/fifa.world/seasons/2026/types/1/athletes/{athleteId}/statistics",
+      "roundUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world/scoreboard",
+      "map": { "matches": "appearances", "goals": "totalGoals", "assists": "goalAssists", "minutes": "minutes", "shots": "totalShots" }
+    },
     "statsSources": [
-      { "label": "ESPN", "url": "https://www.espn.com/soccer/" },
-      { "label": "FIFA", "url": "https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026" },
-      { "label": "Olympics.com", "url": "https://www.olympics.com/en/news/fifa-world-cup-2026-schedule-results-scores-standings-list" }
+      { "label": "ESPN", "url": "https://www.espn.com/soccer/league/_/name/fifa.world" }
     ],
-    "disclaimer": "Unofficial fan project — not affiliated with, sponsored by, or endorsed by McDonald's or FIFA. Cup images are used for identification and commentary. Live stats are best-effort from public reporting; minute totals marked \"~\" are approximate. Retired legends' and Grimace's \"stats\" are jokes, obviously.",
-    "note": "Single source of truth: pages render from this file. Refresh the active players' stats here and the tracker re-renders."
+    "disclaimer": "Unofficial fan project — not affiliated with, sponsored by, or endorsed by McDonald's or FIFA. Cup images used for identification and commentary. Live stats via ESPN's public API; retired players are marked as such."
   },
   "statKeys": [
-    { "key": "matches", "label": "Matches" },
-    { "key": "goals", "label": "Goals" },
-    { "key": "assists", "label": "Assists" },
-    { "key": "minutes", "label": "Minutes" }
+    { "key": "matches", "label": "Matches", "short": "MP" },
+    { "key": "goals", "label": "Goals", "short": "G" },
+    { "key": "assists", "label": "Assists", "short": "A" },
+    { "key": "minutes", "label": "Minutes", "short": "MIN" }
   ],
   "players": [
     {
-      "id": "pulisic",
-      "cupNo": 1,
-      "name": "Christian Pulisic",
-      "country": "United States",
-      "flag": "🇺🇸",
-      "club": "AC Milan",
-      "status": "active",
-      "accent": "#3c3b6e",
-      "cup": "cups/cup-01-pulisic.png",
-      "stats": { "matches": 2, "goals": 0, "assists": 1, "minutes": "~77" },
+      "id": "pulisic", "cupNo": 1, "name": "Christian Pulisic",
+      "country": "United States", "flag": "🇺🇸", "club": "AC Milan",
+      "status": "active", "accent": "#3c3b6e", "cup": "cups/cup-01-pulisic.png",
+      "espn": { "athleteId": "225607", "teamId": "660" },
+      "stats": { "matches": 2, "goals": 0, "assists": 1, "minutes": 77, "shots": 3 },
       "teamStatus": "Round of 32",
-      "note": "Now the USA's all-time World Cup assist leader — passed Cristiano Ronaldo. Playing through a calf knock.",
-      "source": "https://sports.yahoo.com/articles/christian-pulisic-surpasses-cristiano-ronaldo-165410561.html"
+      "note": "USA's all-time World Cup assist leader. Playing through a calf knock."
     },
     {
-      "id": "son",
-      "cupNo": 2,
-      "name": "Son Heung-min",
-      "country": "South Korea",
-      "flag": "🇰🇷",
-      "club": "LAFC",
-      "status": "active",
-      "accent": "#cd2e3a",
-      "cup": "cups/cup-02-son.png",
-      "stats": { "matches": 3, "goals": 0, "assists": 0, "minutes": "~155" },
+      "id": "son", "cupNo": 2, "name": "Son Heung-min",
+      "country": "South Korea", "flag": "🇰🇷", "club": "LAFC",
+      "status": "active", "accent": "#cd2e3a", "cup": "cups/cup-02-son.png",
+      "espn": { "athleteId": "149945", "teamId": "451" },
+      "stats": { "matches": 3, "goals": 0, "assists": 0, "minutes": 171, "shots": 7 },
       "teamStatus": "Eliminated · Group stage",
-      "note": "Benched for the decisive group game — his first drop since 2010 — then apologised to the nation after Korea went out.",
-      "source": "https://www.espn.com/soccer/story/_/id/49171930/south-koreas-shock-son-heung-min-gamble-backfires-spectacularly"
+      "note": "Dropped for the decisive group game, then Korea went out."
     },
     {
-      "id": "yamal",
-      "cupNo": 3,
-      "name": "Lamine Yamal",
-      "country": "Spain",
-      "flag": "🇪🇸",
-      "club": "FC Barcelona",
-      "status": "active",
-      "accent": "#c60b1e",
-      "cup": "cups/cup-03-yamal.png",
-      "stats": { "matches": 3, "goals": 1, "assists": 0, "minutes": 139 },
+      "id": "yamal", "cupNo": 3, "name": "Lamine Yamal",
+      "country": "Spain", "flag": "🇪🇸", "club": "FC Barcelona",
+      "status": "active", "accent": "#c60b1e", "cup": "cups/cup-03-yamal.png",
+      "espn": { "athleteId": "362150", "teamId": "164" },
+      "stats": { "matches": 3, "goals": 1, "assists": 0, "minutes": 140, "shots": 8 },
       "teamStatus": "Round of 32",
-      "note": "Scored on his first World Cup start — the 8th-youngest scorer in tournament history. Minutes managed after a hamstring scare.",
-      "source": "https://theanalyst.com/articles/lamine-yamal-arrives-world-cup-stats-2026-spain"
+      "note": "Scored on his first World Cup start — one of the youngest scorers ever."
     },
     {
-      "id": "davies",
-      "cupNo": 4,
-      "name": "Alphonso Davies",
-      "country": "Canada",
-      "flag": "🇨🇦",
-      "club": "Bayern Munich",
-      "status": "active",
-      "accent": "#d80621",
-      "cup": "cups/cup-04-davies.png",
-      "stats": { "matches": 1, "goals": 0, "assists": 0, "minutes": "~15" },
+      "id": "davies", "cupNo": 4, "name": "Alphonso Davies",
+      "country": "Canada", "flag": "🇨🇦", "club": "Bayern Munich",
+      "status": "active", "accent": "#d80621", "cup": "cups/cup-04-davies.png",
+      "espn": { "athleteId": "236721", "teamId": "206" },
+      "stats": { "matches": 1, "goals": 0, "assists": 0, "minutes": 15, "shots": 0 },
       "teamStatus": "Round of 16",
-      "note": "Missed the whole group stage injured, then came off the bench as Canada reached the Round of 16 for the first time ever.",
-      "source": "https://www.cnn.com/2026/06/28/sport/canada-south-africa-world-cup-round-of-32"
+      "note": "Back from injury as Canada reached the Round of 16 for the first time."
     },
     {
-      "id": "gimenez",
-      "cupNo": 5,
-      "name": "Santiago Giménez",
-      "country": "Mexico",
-      "flag": "🇲🇽",
-      "club": "AC Milan",
-      "status": "active",
-      "accent": "#006847",
-      "cup": "cups/cup-05-gimenez.png",
-      "stats": { "matches": 1, "goals": 0, "assists": 0, "minutes": "~27" },
+      "id": "gimenez", "cupNo": 5, "name": "Santiago Giménez",
+      "country": "Mexico", "flag": "🇲🇽", "club": "AC Milan",
+      "status": "active", "accent": "#006847", "cup": "cups/cup-05-gimenez.png",
+      "espn": { "athleteId": "260775", "teamId": "203" },
+      "stats": { "matches": 3, "goals": 0, "assists": 0, "minutes": 53, "shots": 1 },
       "teamStatus": "Round of 16",
-      "note": "Stuck behind Raúl Jiménez in Aguirre's pecking order — a big-money striker warming the bench for a perfect-record Mexico.",
-      "source": "https://www.acmilan.com/en/news/articles/internationals/2026-06-25/mexico-keep-a-perfect-record-30-for-gimenez"
+      "note": "Mostly off the bench behind Raúl Jiménez for a perfect-record Mexico."
     },
     {
-      "id": "beckham",
-      "cupNo": 6,
-      "name": "David Beckham",
-      "country": "England",
-      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-      "club": "Retired · last played 2013 (PSG)",
-      "status": "retired",
-      "accent": "#1d3d8f",
-      "cup": "cups/cup-06-beckham.png",
-      "funny": {
-        "badge": "LEGEND · RETIRED",
-        "tagline": "Zero goals this tournament. Eleven-out-of-ten free-kick nostalgia.",
-        "stats": { "matches": "—", "goals": "0*", "assists": "∞ crosses", "minutes": "still bending it" },
-        "extra": [
-          { "label": "Free-kick nostalgia", "value": "11/10" },
-          { "label": "Free kicks that sent England to a WC ('01 vs Greece)", "value": "1" },
-          { "label": "Red cards vs Argentina ('98)", "value": "1 · forgiven" },
-          { "label": "Netflix documentary episodes", "value": "4" },
-          { "label": "Hairstyles retired", "value": "too many to count" }
-        ]
-      }
+      "id": "beckham", "cupNo": 6, "name": "David Beckham",
+      "country": "England", "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "club": "Retired",
+      "status": "retired", "accent": "#1d3d8f", "cup": "cups/cup-06-beckham.png",
+      "retiredSince": 2013, "line": "England's free-kick icon. 115 caps, 3 World Cups."
     },
     {
-      "id": "ronaldinho",
-      "cupNo": 7,
-      "name": "Ronaldinho",
-      "country": "Brazil",
-      "flag": "🇧🇷",
-      "club": "Retired · still nutmegging somebody",
-      "status": "retired",
-      "accent": "#009739",
-      "cup": "cups/cup-07-ronaldinho.png",
-      "funny": {
-        "badge": "LEGEND · RETIRED",
-        "tagline": "Retired — and still nutmegging someone in Porto Alegre right now.",
-        "stats": { "matches": "∞ (in our hearts)", "goals": "∞", "assists": "every no-look pass ever", "minutes": "joga bonito o'clock" },
-        "extra": [
-          { "label": "Smile rating", "value": "100/100" },
-          { "label": "Nutmegs this week", "value": "7" },
-          { "label": "Crossbar challenge (allegedly one take)", "value": "legendary" },
-          { "label": "Defenders left sitting down", "value": "yes" },
-          { "label": "Samba on the ball", "value": "elite" }
-        ]
-      }
+      "id": "ronaldinho", "cupNo": 7, "name": "Ronaldinho",
+      "country": "Brazil", "flag": "🇧🇷", "club": "Retired",
+      "status": "retired", "accent": "#009739", "cup": "cups/cup-07-ronaldinho.png",
+      "retiredSince": 2018, "line": "2002 World Cup winner. Two-time World Player of the Year."
     },
     {
-      "id": "henry",
-      "cupNo": 8,
-      "name": "Thierry Henry",
-      "country": "France",
-      "flag": "🇫🇷",
-      "club": "Retired · last played 2014 (NY Red Bulls)",
-      "status": "retired",
-      "accent": "#0055a4",
-      "cup": "cups/cup-08-henry.png",
-      "funny": {
-        "badge": "LEGEND · RETIRED",
-        "tagline": "Va-va-voom rating: elite. The handball: allegedly.",
-        "stats": { "matches": "—", "goals": "va-va-voom", "assists": "1 vs Ireland (unofficial)", "minutes": "Invincible o'clock" },
-        "extra": [
-          { "label": "Va-va-voom rating", "value": "elite" },
-          { "label": "Handballs vs Ireland ('09)", "value": "1 · allegedly" },
-          { "label": "Arsenal statues erected", "value": "1" },
-          { "label": "Punditry drip on the desk", "value": "10/10" },
-          { "label": "Corner-flag knee-slides", "value": "perfectly angled" }
-        ]
-      }
+      "id": "henry", "cupNo": 8, "name": "Thierry Henry",
+      "country": "France", "flag": "🇫🇷", "club": "Retired",
+      "status": "retired", "accent": "#0055a4", "cup": "cups/cup-08-henry.png",
+      "retiredSince": 2014, "line": "France's record scorer and a 1998 World Cup winner."
     },
     {
-      "id": "grimace",
-      "cupNo": 9,
-      "name": "Grimace",
-      "country": "McDonaldland",
-      "flag": "🟣",
-      "club": "Free agent · milkshake enthusiast",
-      "status": "grimace",
-      "accent": "#7a5cae",
-      "cup": "cups/cup-09-grimace.png",
-      "funny": {
-        "badge": "PURPLE MENACE · NOT A PLAYER",
-        "tagline": "Big. Purple. Round. Undroppable. Ate the entire press box.",
-        "stats": { "matches": "🟣", "goals": "1 milkshake", "assists": "spilled a shake on the fourth official", "minutes": "all of them (napping)" },
-        "extra": [
-          { "label": "Milkshakes consumed", "value": "∞" },
-          { "label": "Listed position", "value": "Big Purple Blob (false 9)" },
-          { "label": "Top speed", "value": "0.2 km/h" },
-          { "label": "Grimace-shake TikToks", "value": "trending" },
-          { "label": "Birthdays celebrated", "value": "every single one" },
-          { "label": "Vibes", "value": "immaculate" }
-        ]
-      }
+      "id": "grimace", "cupNo": 9, "name": "Grimace",
+      "country": "McDonaldland", "flag": "🟣", "club": "Mascot",
+      "status": "mascot", "accent": "#7a5cae", "cup": "cups/cup-09-grimace.png",
+      "line": "Not a footballer — a McDonald's icon since 1971."
     }
   ]
 }

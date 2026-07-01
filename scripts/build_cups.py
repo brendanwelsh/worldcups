@@ -111,6 +111,36 @@ def clean_alpha(img: Image.Image) -> Image.Image:
     return Image.merge("RGBA", (r, g, b, Image.fromarray(arr)))
 
 
+def white_back(img: Image.Image) -> Image.Image:
+    """Make the cup fully opaque with a WHITE fill behind it, so the clear-plastic
+    top rim reads as white on a dark background (the site shows cups with no panel
+    behind them). Builds a clean cup silhouette (open to kill stray spikes/haze,
+    close to bridge the faint rim to the body, keep-largest, fill holes, smooth),
+    fills it white, then composites the cup art on top."""
+    try:
+        import numpy as np, cv2
+    except ImportError:
+        return img
+    rgba = img.convert("RGBA")
+    a = np.array(rgba.split()[-1])
+    sil = (a > 6).astype("uint8") * 255
+    sil = cv2.morphologyEx(sil, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))
+    sil = cv2.morphologyEx(sil, cv2.MORPH_CLOSE, np.ones((27, 27), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((sil > 0).astype("uint8"), 8)
+    if n > 1:
+        big = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+        sil = np.where(lab == big, 255, 0).astype("uint8")
+    h, w = sil.shape
+    ff = sil.copy(); m = np.zeros((h + 2, w + 2), np.uint8)
+    cv2.floodFill(ff, m, (0, 0), 255)
+    filled = cv2.bitwise_or(sil, cv2.bitwise_not(ff))     # fill interior holes
+    filled = cv2.medianBlur(filled, 7)                    # smooth jagged rim edges
+    filled = cv2.erode(filled, np.ones((3, 3), np.uint8), 1)
+    filled = cv2.GaussianBlur(filled, (3, 3), 0)          # soft anti-aliased edge
+    base = np.zeros((h, w, 4), np.uint8); base[..., :3] = 255; base[..., 3] = filled
+    return Image.alpha_composite(Image.fromarray(base, "RGBA"), rgba)
+
+
 def autocrop(img: Image.Image, pad_frac: float) -> Image.Image:
     """Trim to the non-transparent (or non-white) bounding box, then pad."""
     rgba = img.convert("RGBA")
@@ -167,6 +197,8 @@ def build_cup(cup: dict, cfg: dict, use_rembg: bool):
     if use_rembg and cup.get("rembg", True):
         img = remove_bg(img)
         img = clean_alpha(img)
+        if cup.get("white_back", True):
+            img = white_back(img)
 
     img = autocrop(img, cup.get("pad", 0.04))
     img = resize(img, cup.get("max_side", 1000))
