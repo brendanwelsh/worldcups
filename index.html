@@ -6,228 +6,264 @@
 <title>McDonald's 2026 World Cup Cups — Tracker</title>
 <meta name="description" content="The 9 McDonald's 2026 FIFA World Cup collectible cups, each shown next to how that player is actually doing at the World Cup. Side by side." />
 <link rel="icon" href="chum-logo.png" />
+<meta property="og:title" content="The Golden Arches World Cup Cup Tracker" />
+<meta property="og:description" content="9 collectible cups vs. how each player is actually doing at the 2026 World Cup." />
+<meta property="og:image" content="preview.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --mcd-red: #da291c;
+    --mcd-red: #e01b0e;
     --mcd-gold: #ffc72c;
-    --grimace: #7a5cae;
-    --bg: #0e0f13;
-    --bg-2: #16171d;
-    --card: #1b1d24;
-    --card-2: #22242d;
-    --line: #2c2f3a;
-    --ink: #f4f4f6;
-    --ink-dim: #a7abb8;
-    --ink-faint: #6f7484;
-    --active: #35c759;
-    --radius: 16px;
-    --shadow: 0 10px 30px rgba(0,0,0,.35);
-    --maxw: 1160px;
+    --grimace: #8a68c9;
+    --active: #3ddc7f;
+    --bg: #08090c;
+    --card: #14151b;
+    --card-2: #191b22;
+    --hair: rgba(255,255,255,.08);
+    --hair-2: rgba(255,255,255,.05);
+    --ink: #f5f6f8;
+    --ink-dim: #adb2c0;
+    --ink-faint: #6e7386;
+    --shell: rgba(255,255,255,.035);
+    --radius: 24px;
+    --radius-in: 18px;
+    --ease: cubic-bezier(.32,.72,0,1);
+    --soft: 0 24px 60px -20px rgba(0,0,0,.7);
+    --inset: inset 0 1px 0 rgba(255,255,255,.06);
+    --maxw: 1200px;
+    --disp: "Space Grotesk", sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
     background:
-      radial-gradient(1200px 600px at 50% -10%, rgba(255,199,44,.10), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, rgba(218,41,28,.10), transparent 55%),
+      radial-gradient(1200px 620px at 50% -12%, rgba(255,199,44,.12), transparent 60%),
+      radial-gradient(1000px 560px at 100% -6%, rgba(224,27,14,.12), transparent 58%),
       var(--bg);
+    background-attachment: fixed;
     color: var(--ink);
-    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
-  a { color: var(--mcd-gold); }
+  /* film grain */
+  .grain {
+    position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .045; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+  a { color: var(--mcd-gold); text-decoration: none; }
+
+  /* reveal-on-scroll */
+  .reveal {
+    opacity: 0; transform: translateY(26px); filter: blur(6px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease);
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+  .reveal.in { opacity: 1; transform: none; filter: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+    html { scroll-behavior: auto; }
+  }
 
   /* ---------- Header ---------- */
   header.hero {
     text-align: center;
-    padding: 54px 20px 30px;
-    border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(255,199,44,.04), transparent);
+    padding: 84px 22px 52px;
+    position: relative;
   }
   .kicker {
-    font-family: "Space Grotesk", sans-serif;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    font-size: 12px;
-    font-weight: 600;
+    display: inline-block;
+    font-family: var(--disp);
+    letter-spacing: .26em; text-transform: uppercase; font-size: 11px; font-weight: 600;
     color: var(--mcd-gold);
-    margin: 0 0 12px;
+    padding: 7px 15px; border-radius: 999px;
+    background: rgba(255,199,44,.07); border: 1px solid rgba(255,199,44,.2);
+    margin: 0 0 22px;
   }
   h1.title {
-    font-family: "Space Grotesk", sans-serif;
-    font-weight: 700;
-    font-size: clamp(30px, 5.5vw, 54px);
-    line-height: 1.04;
-    margin: 0 auto 14px;
-    max-width: 15ch;
-    letter-spacing: -.01em;
+    font-family: var(--disp); font-weight: 700;
+    font-size: clamp(38px, 7vw, 82px); line-height: .98;
+    margin: 0 auto 20px; max-width: 16ch; letter-spacing: -.02em;
   }
-  h1.title .arch { color: var(--mcd-gold); }
-  .subtitle {
-    color: var(--ink-dim);
-    max-width: 60ch;
-    margin: 0 auto 20px;
-    font-size: clamp(15px, 2vw, 18px);
+  h1.title .arch {
+    background: linear-gradient(180deg, #ffe08a, var(--mcd-gold) 60%, #f0a800);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .meta-line {
-    display: inline-flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center;
-    font-size: 12.5px; color: var(--ink-faint);
-  }
-  .meta-line .chip {
-    background: var(--bg-2); border: 1px solid var(--line);
-    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
-  }
+  .subtitle { color: var(--ink-dim); max-width: 56ch; margin: 0 auto 26px; font-size: clamp(15px, 1.8vw, 19px); }
+  .meta-line { display: inline-flex; flex-wrap: wrap; gap: 8px; justify-content: center; font-size: 12.5px; color: var(--ink-faint); }
+  .meta-line .chip { background: var(--shell); border: 1px solid var(--hair); padding: 7px 13px; border-radius: 999px; white-space: nowrap; }
   .meta-line .chip b { color: var(--ink-dim); font-weight: 600; }
 
   /* ---------- Controls ---------- */
+  .controls-outer { position: sticky; top: 14px; z-index: 40; padding: 0 22px; margin-top: 8px; }
   .controls {
-    position: sticky; top: 0; z-index: 30;
-    background: rgba(14,15,19,.86);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 0;
+    max-width: var(--maxw); margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    background: rgba(12,13,17,.72); backdrop-filter: blur(16px);
+    border: 1px solid var(--hair); border-radius: 999px;
+    padding: 9px 12px; box-shadow: var(--soft);
   }
-  .controls .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-  .seg { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg { display: inline-flex; background: rgba(0,0,0,.28); border: 1px solid var(--hair-2); border-radius: 999px; padding: 3px; }
   .seg button {
-    border: 0; background: transparent; color: var(--ink-dim);
-    font: inherit; font-size: 13px; font-weight: 600;
-    padding: 7px 15px; border-radius: 999px; cursor: pointer; transition: .15s;
+    border: 0; background: transparent; color: var(--ink-dim); font: inherit; font-size: 13px; font-weight: 600;
+    padding: 7px 16px; border-radius: 999px; cursor: pointer; transition: color .3s var(--ease), background .3s var(--ease);
   }
-  .seg button.on { background: var(--mcd-gold); color: #221a00; }
+  .seg button.on { background: var(--mcd-gold); color: #201700; box-shadow: 0 4px 14px -4px rgba(255,199,44,.6); }
   .spacer { flex: 1 1 auto; }
-  .btn {
-    border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px;
-    border-radius: 10px; cursor: pointer; transition: .15s;
-  }
-  .btn:hover { border-color: var(--mcd-gold); }
-  .btn.primary { background: var(--mcd-red); border-color: var(--mcd-red); color: #fff; }
-  .btn.primary:hover { filter: brightness(1.08); }
-  .count { font-size: 13px; color: var(--ink-faint); }
+  .count { font-size: 13px; color: var(--ink-faint); padding-left: 4px; }
   .count b { color: var(--mcd-gold); }
-
-  /* ---------- Gallery ---------- */
-  section { padding: 34px 0; }
-  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 18px; }
-  .section-head h2 {
-    font-family: "Space Grotesk", sans-serif; font-size: 22px; margin: 0; font-weight: 700;
+  .btn {
+    border: 1px solid var(--hair); background: var(--shell); color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px; cursor: pointer;
+    transition: border-color .3s var(--ease), background .3s var(--ease), transform .3s var(--ease);
   }
-  .section-head .hint { color: var(--ink-faint); font-size: 13px; }
-
-  .grid {
-    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+  .btn:hover { border-color: rgba(255,255,255,.2); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    display: inline-flex; align-items: center; gap: 9px; padding: 8px 8px 8px 18px;
+    background: var(--mcd-red); border-color: transparent; color: #fff;
+    box-shadow: 0 8px 22px -8px rgba(224,27,14,.8);
   }
+  .btn.primary .ic {
+    width: 26px; height: 26px; border-radius: 999px; background: rgba(255,255,255,.16);
+    display: grid; place-items: center; font-size: 13px;
+    transition: transform .35s var(--ease), background .35s var(--ease);
+  }
+  .btn.primary:hover .ic { transform: translateY(2px); background: rgba(255,255,255,.28); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 64px 0 24px; }
+  .section-head { display: flex; align-items: baseline; gap: 14px; margin: 0 0 26px; flex-wrap: wrap; }
+  .section-head h2 { font-family: var(--disp); font-size: clamp(22px, 3vw, 30px); margin: 0; font-weight: 700; letter-spacing: -.01em; }
+  .section-head .hint { color: var(--ink-faint); font-size: 13.5px; }
+
+  /* ---------- Gallery (double-bezel cards) ---------- */
+  .grid { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; }
   .card {
-    position: relative; background: var(--card); border: 1px solid var(--line);
-    border-radius: var(--radius); overflow: hidden; cursor: pointer;
-    transition: transform .15s, border-color .15s, box-shadow .15s;
-    display: flex; flex-direction: column;
-    flex: 1 1 240px; max-width: 300px;
+    position: relative; flex: 1 1 244px; max-width: 300px; cursor: pointer;
+    background: var(--shell); border: 1px solid var(--hair); border-radius: var(--radius); padding: 6px;
   }
-  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #3a3e4c; }
-  .card.selected { border-color: var(--mcd-gold); box-shadow: 0 0 0 1px var(--mcd-gold), var(--shadow); }
-  .card .imgwrap {
-    aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 14px;
+  .card.selected { border-color: rgba(255,199,44,.55); box-shadow: 0 0 0 1px rgba(255,199,44,.35), var(--soft); }
+  .card-inner {
+    position: relative; background: var(--card); border-radius: var(--radius-in); overflow: hidden;
+    box-shadow: var(--inset); display: flex; flex-direction: column; height: 100%;
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .card:hover .card-inner { transform: translateY(-6px); box-shadow: var(--soft), var(--inset); }
+  .card:active .card-inner { transform: translateY(-6px) scale(.99); }
+  .imgwrap {
+    aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 18px;
+    /* light "studio pedestal" so the cups' translucent clear-plastic rims stay visible */
     background:
-      radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--accent, #333) 26%, transparent), transparent 70%),
-      var(--card-2);
+      radial-gradient(115% 92% at 50% 10%, color-mix(in srgb, var(--accent, #888) 34%, #eef0f4), #dce0e8 80%);
   }
-  .card .imgwrap img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 20px rgba(0,0,0,.45)); }
-  .card .body { padding: 12px 14px 16px; border-top: 1px solid var(--line); }
-  .card .no { font-size: 11px; color: var(--ink-faint); font-family: "Space Grotesk", sans-serif; letter-spacing: .1em; }
-  .card .name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 17px; margin: 2px 0 4px; }
-  .card .sub { font-size: 12.5px; color: var(--ink-dim); display: flex; align-items: center; gap: 6px; }
-  .card .club { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
-  .card .quick { margin-top: 11px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .card .quick .q { font-size: 12px; color: var(--ink-dim); }
-  .card .quick .q b { font-family: "Space Grotesk", sans-serif; color: var(--ink); font-size: 15px; display: block; line-height: 1.1; }
+  .imgwrap img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    filter: drop-shadow(0 16px 22px rgba(16,18,26,.32));
+    transition: transform .5s var(--ease);
+  }
+  .card:hover .imgwrap img { transform: scale(1.06) translateY(-2px); }
+  .body { padding: 14px 16px 18px; border-top: 1px solid var(--hair-2); }
+  .no { font-size: 10.5px; color: var(--ink-faint); font-family: var(--disp); letter-spacing: .18em; }
+  .name { font-family: var(--disp); font-weight: 700; font-size: 18px; margin: 3px 0 5px; letter-spacing: -.01em; }
+  .sub { font-size: 12.5px; color: var(--ink-dim); display: flex; align-items: center; gap: 6px; }
+  .club { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
+  .quick { margin-top: 13px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .quick .q { font-size: 11.5px; color: var(--ink-faint); }
+  .quick .q b { font-family: var(--disp); color: var(--ink); font-size: 16px; display: block; line-height: 1.1; }
 
   .badge {
-    position: absolute; top: 10px; left: 10px; z-index: 2;
-    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    padding: 4px 8px; border-radius: 999px; backdrop-filter: blur(4px);
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 9px; border-radius: 999px; backdrop-filter: blur(6px);
   }
-  .badge.active { background: rgba(53,199,89,.16); color: #7ee79a; border: 1px solid rgba(53,199,89,.4); }
+  .badge.active { background: rgba(61,220,127,.16); color: #86efac; border: 1px solid rgba(61,220,127,.4); }
   .badge.retired { background: rgba(255,199,44,.16); color: var(--mcd-gold); border: 1px solid rgba(255,199,44,.4); }
-  .badge.grimace { background: rgba(122,92,174,.22); color: #c3a9ee; border: 1px solid rgba(122,92,174,.5); }
+  .badge.grimace { background: rgba(138,104,201,.24); color: #cbb2f5; border: 1px solid rgba(138,104,201,.5); }
   .tick {
-    position: absolute; top: 10px; right: 10px; z-index: 2;
-    width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line);
-    background: rgba(0,0,0,.4); display: grid; place-items: center; color: transparent; font-size: 13px;
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--hair);
+    background: rgba(0,0,0,.45); display: grid; place-items: center; color: transparent; font-size: 12px;
+    transition: background .3s var(--ease), color .3s var(--ease);
   }
-  .card.selected .tick { background: var(--mcd-gold); color: #221a00; border-color: var(--mcd-gold); }
+  .card.selected .tick { background: var(--mcd-gold); color: #201700; border-color: var(--mcd-gold); }
 
-  /* ---------- Compare ---------- */
-  #compareSection { background: linear-gradient(180deg, var(--bg-2), transparent 40%); }
-  .compare-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-  table.compare { border-collapse: collapse; width: 100%; min-width: 560px; }
-  table.compare th, table.compare td { padding: 14px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+  /* ---------- Compare (double-bezel panel) ---------- */
+  #compareSection { padding-bottom: 40px; }
+  .panel { background: var(--shell); border: 1px solid var(--hair); border-radius: var(--radius); padding: 6px; }
+  .compare-scroll { overflow-x: auto; border-radius: var(--radius-in); background: var(--card); box-shadow: var(--inset); }
+  table.compare { border-collapse: collapse; width: 100%; min-width: 580px; }
+  table.compare th, table.compare td { padding: 15px 15px; text-align: center; border-bottom: 1px solid var(--hair-2); }
   table.compare thead th { position: relative; vertical-align: bottom; background: var(--card-2); }
   table.compare tbody th {
     text-align: left; font-weight: 600; color: var(--ink-dim); font-size: 13px;
     background: var(--card-2); position: sticky; left: 0; z-index: 1; white-space: nowrap;
   }
-  .col-player { min-width: 150px; }
-  .col-head-img { height: 96px; margin: 0 auto 12px; display: flex; align-items: flex-end; justify-content: center; }
-  .col-head-img img { height: 96px; width: auto; max-width: 130px; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
-  .col-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; }
+  table.compare tbody tr:last-child td, table.compare tbody tr:last-child th { border-bottom: 0; }
+  .col-player { min-width: 156px; }
+  .col-head-img {
+    height: 108px; width: 92px; margin: 0 auto 12px; padding: 6px 6px 0; border-radius: 14px;
+    background: linear-gradient(180deg, #eef0f4, #dce0e8);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .col-head-img img { height: 102px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(16,18,26,.3)); }
+  .col-name { font-family: var(--disp); font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
   .col-sub { font-size: 12px; color: var(--ink-faint); font-weight: 400; }
   .col-remove {
-    position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 999px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--ink-faint);
+    position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 999px;
+    border: 1px solid var(--hair); background: rgba(0,0,0,.3); color: var(--ink-faint);
     cursor: pointer; font-size: 12px; line-height: 1; display: grid; place-items: center;
+    transition: color .3s var(--ease), border-color .3s var(--ease);
   }
   .col-remove:hover { color: var(--mcd-red); border-color: var(--mcd-red); }
-  table.compare td .val { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 700; }
+  table.compare td .val { font-family: var(--disp); font-size: 21px; font-weight: 700; }
   table.compare td.funny .val { color: var(--mcd-gold); font-size: 15px; font-weight: 600; }
-  table.compare td.grimace-cell .val { color: #c3a9ee; }
-  .tagline-row td { font-size: 12.5px; color: var(--ink-dim); font-style: italic; padding-top: 6px; padding-bottom: 14px; }
-  .status-pill { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+  table.compare td.grimace-cell .val { color: #cbb2f5; }
+  .tagline-row td { font-size: 12.5px; color: var(--ink-dim); font-style: italic; padding-top: 8px; padding-bottom: 16px; }
+  .status-pill { display: inline-block; font-size: 11px; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
 
-  .empty { text-align: center; color: var(--ink-faint); padding: 46px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+  .empty { text-align: center; color: var(--ink-faint); padding: 52px 20px; border: 1px dashed var(--hair); border-radius: var(--radius); }
 
-  /* legend extras under compare */
-  .funny-extras { margin-top: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .funny-extras .fx { border: 1px solid rgba(255,199,44,.28); background: rgba(255,199,44,.05); border-radius: 12px; padding: 12px 14px; }
-  .funny-extras .fx.grimace { border-color: rgba(122,92,174,.4); background: rgba(122,92,174,.08); }
-  .funny-extras .fx h4 { margin: 0 0 8px; font-family: "Space Grotesk", sans-serif; font-size: 14px; display: flex; align-items: center; gap: 7px; }
-  .funny-extras .fx ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 5px; }
-  .funny-extras .fx li { font-size: 13px; color: var(--ink-dim); display: flex; justify-content: space-between; gap: 10px; }
+  .funny-extras { margin-top: 18px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .funny-extras .fx { border: 1px solid rgba(255,199,44,.28); background: rgba(255,199,44,.05); border-radius: var(--radius-in); padding: 14px 16px; }
+  .funny-extras .fx.grimace { border-color: rgba(138,104,201,.4); background: rgba(138,104,201,.08); }
+  .funny-extras .fx h4 { margin: 0 0 10px; font-family: var(--disp); font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .funny-extras .fx ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+  .funny-extras .fx li { font-size: 13px; color: var(--ink-dim); display: flex; justify-content: space-between; gap: 12px; }
   .funny-extras .fx li b { color: var(--ink); font-weight: 600; text-align: right; }
 
   /* ---------- Footer ---------- */
-  footer {
-    border-top: 1px solid var(--line); margin-top: 20px; padding: 34px 20px 48px; text-align: center;
-    color: var(--ink-faint); font-size: 13px;
-  }
-  footer .chum { width: 40px; height: 40px; opacity: .9; margin-bottom: 10px; }
-  footer .src { max-width: 70ch; margin: 10px auto 0; font-size: 12px; line-height: 1.6; }
+  footer { border-top: 1px solid var(--hair-2); margin-top: 40px; padding: 44px 22px 60px; text-align: center; color: var(--ink-faint); font-size: 13px; }
+  footer .chum { width: 44px; height: 44px; opacity: .92; margin-bottom: 12px; transition: transform .4s var(--ease); }
+  footer .chum:hover { transform: translateY(-3px) rotate(-4deg); }
+  footer .src { max-width: 70ch; margin: 12px auto 0; font-size: 12px; line-height: 1.6; }
   footer a { color: var(--ink-dim); }
-  .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-faint); max-width: 74ch; margin-inline: auto; }
+  .disclaimer { margin-top: 16px; font-size: 11.5px; color: var(--ink-faint); max-width: 74ch; margin-inline: auto; }
 
   @media (max-width: 560px) {
-    .card .imgwrap { aspect-ratio: 4 / 3; }
-    header.hero { padding-top: 38px; }
+    header.hero { padding-top: 54px; }
+    .imgwrap { aspect-ratio: 4 / 3; }
+    .controls-outer { top: 8px; }
   }
 </style>
 </head>
 <body>
+<div class="grain"></div>
+
 <header class="hero">
-  <p class="kicker" id="kicker">McDonald's × FIFA World Cup 26</p>
-  <h1 class="title">The <span class="arch">Golden Arches</span> World Cup Cup Tracker</h1>
-  <p class="subtitle" id="subtitle">Nine collectible cups. Eight footballers and a purple guy. Here's how each one is <em>actually</em> doing at the 2026 World Cup — side by side.</p>
-  <div class="meta-line" id="metaLine"></div>
+  <p class="kicker reveal" id="kicker">McDonald's × FIFA World Cup 26</p>
+  <h1 class="title reveal" style="--i:1">The <span class="arch">Golden Arches</span> World Cup Cup Tracker</h1>
+  <p class="subtitle reveal" style="--i:2" id="subtitle">Nine collectible cups. Eight footballers and a big purple guy. Here's how each one is <em>actually</em> doing at the 2026 World Cup — side by side.</p>
+  <div class="meta-line reveal" style="--i:3" id="metaLine"></div>
 </header>
 
-<div class="controls">
-  <div class="wrap">
+<div class="controls-outer">
+  <div class="controls">
     <div class="seg" id="filterSeg">
       <button data-filter="all" class="on">All 9</button>
       <button data-filter="active">Active</button>
@@ -237,23 +273,23 @@
     <div class="spacer"></div>
     <button class="btn" id="selectAllBtn">Compare all</button>
     <button class="btn" id="clearBtn">Clear</button>
-    <a class="btn primary" href="#compareSection">Compare ↓</a>
+    <a class="btn primary" href="#compareSection">Compare <span class="ic">↓</span></a>
   </div>
 </div>
 
 <main class="wrap">
   <section id="gallerySection">
     <div class="section-head">
-      <h2>The cups</h2>
-      <span class="hint">Tap a cup to add it to the comparison ↓</span>
+      <h2 class="reveal">The cups</h2>
+      <span class="hint reveal" style="--i:1">Tap a cup to add it to the comparison ↓</span>
     </div>
     <div class="grid" id="gallery"></div>
   </section>
 
   <section id="compareSection">
     <div class="section-head">
-      <h2>Side by side</h2>
-      <span class="hint" id="compareHint"></span>
+      <h2 class="reveal">Side by side</h2>
+      <span class="hint reveal" style="--i:1" id="compareHint"></span>
     </div>
     <div id="compareBody"></div>
   </section>
@@ -269,6 +305,11 @@
 <script>
 const state = { data: null, filter: "all", selected: new Set() };
 
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+}, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
+function observeReveals(root = document) { root.querySelectorAll(".reveal:not(.in)").forEach(el => io.observe(el)); }
+
 async function boot() {
   try {
     const res = await fetch("data/players.json", { cache: "no-store" });
@@ -279,18 +320,17 @@ async function boot() {
       `<div class="empty">Couldn't load <code>data/players.json</code> (${e.message}).<br>Serve this over HTTP, not file://.</div>`;
     return;
   }
-  // default selection: all active players
   state.data.players.filter(p => p.status === "active").forEach(p => state.selected.add(p.id));
   renderMeta();
   renderGallery();
   renderCompare();
   wireControls();
+  observeReveals();
 }
 
 function renderMeta() {
   const m = state.data.meta || {};
   if (m.kicker) document.getElementById("kicker").textContent = m.kicker;
-  if (m.title) document.getElementById("title") && (document.getElementById("title").innerHTML = m.title);
   if (m.subtitle) document.getElementById("subtitle").innerHTML = m.subtitle;
   const chips = [];
   if (m.tournament) chips.push(`<span class="chip"><b>Tournament</b> ${m.tournament}</span>`);
@@ -305,7 +345,7 @@ function renderMeta() {
       (m.statsAsOf ? ` — last updated ${m.statsAsOf}.` : ".");
   }
   document.getElementById("disclaimer").textContent = m.disclaimer ||
-    "Unofficial fan project. Not affiliated with or endorsed by McDonald's or FIFA. Cup images © McDonald's, used for identification/commentary. Retired legends' and Grimace's “stats” are jokes.";
+    "Unofficial fan project. Not affiliated with or endorsed by McDonald's or FIFA.";
 }
 
 function statusMeta(p) {
@@ -328,25 +368,27 @@ function renderGallery() {
     if (state.filter === "legends") return p.status !== "active";
     return true;
   });
-  el.innerHTML = players.map(p => {
+  el.innerHTML = players.map((p, i) => {
     const sm = statusMeta(p);
     const sel = state.selected.has(p.id) ? " selected" : "";
     return `
-    <article class="card${sel}" data-id="${p.id}" style="--accent:${p.accent || '#333'}">
-      <span class="badge ${sm.cls}">${sm.label}</span>
-      <span class="tick">✓</span>
-      <div class="imgwrap"><img src="${p.cup}" alt="${p.name} McDonald's World Cup cup" loading="lazy" onerror="this.style.opacity=.25;this.alt='(cup image pending)';"></div>
-      <div class="body">
-        <div class="no">CUP ${String(p.cupNo).padStart(2,'0')}</div>
-        <div class="name">${p.name}</div>
-        <div class="sub"><span>${p.flag || ''}</span><span>${p.country}</span></div>
-        <div class="club">${p.club || ''}</div>
-        <div class="quick">${quickStatsHTML(p)}</div>
+    <article class="card reveal${sel}" data-id="${p.id}" style="--accent:${p.accent || '#333'}; --i:${i}">
+      <div class="card-inner">
+        <span class="badge ${sm.cls}">${sm.label}</span>
+        <span class="tick">✓</span>
+        <div class="imgwrap"><img src="${p.cup}" alt="${p.name} McDonald's World Cup cup" loading="lazy" onerror="this.style.opacity=.25;this.alt='(cup image pending)';"></div>
+        <div class="body">
+          <div class="no">CUP ${String(p.cupNo).padStart(2,'0')}</div>
+          <div class="name">${p.name}</div>
+          <div class="sub"><span>${p.flag || ''}</span><span>${p.country}</span></div>
+          <div class="club">${p.club || ''}</div>
+          <div class="quick">${quickStatsHTML(p)}</div>
+        </div>
       </div>
     </article>`;
   }).join("");
-  el.querySelectorAll(".card").forEach(c =>
-    c.addEventListener("click", () => toggle(c.dataset.id)));
+  el.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => toggle(c.dataset.id)));
+  observeReveals(el);
   updateCount();
 }
 
@@ -355,9 +397,7 @@ function toggle(id) {
   renderGallery();
   renderCompare();
 }
-function updateCount() {
-  document.getElementById("selCount").innerHTML = `<b>${state.selected.size}</b> selected`;
-}
+function updateCount() { document.getElementById("selCount").innerHTML = `<b>${state.selected.size}</b> selected`; }
 
 function renderCompare() {
   const chosen = state.data.players.filter(p => state.selected.has(p.id));
@@ -370,7 +410,6 @@ function renderCompare() {
   }
   const keys = state.data.statKeys || [];
   const head = chosen.map(p => {
-    const sm = statusMeta(p);
     return `<th class="col-player">
       <button class="col-remove" data-id="${p.id}" title="Remove">✕</button>
       <div class="col-head-img"><img src="${p.cup}" alt="${p.name} cup" onerror="this.style.opacity=.25;"></div>
@@ -392,11 +431,8 @@ function renderCompare() {
   const statusRow = `<tr><th>Status</th>` + chosen.map(p => {
     const active = p.status === "active";
     const eliminated = active && /eliminat|out/i.test(p.teamStatus || "");
-    const txt = active ? (p.teamStatus || "In the tournament")
-                       : ((p.funny && p.funny.badge) || "Off the pitch");
-    const color = eliminated ? "var(--mcd-red)"
-                : active ? "var(--active)"
-                : (p.status === "grimace" ? "var(--grimace)" : "var(--mcd-gold)");
+    const txt = active ? (p.teamStatus || "In the tournament") : ((p.funny && p.funny.badge) || "Off the pitch");
+    const color = eliminated ? "var(--mcd-red)" : active ? "var(--active)" : (p.status === "grimace" ? "var(--grimace)" : "var(--mcd-gold)");
     return `<td><span class="status-pill" style="background:${color}22;color:${color};border:1px solid ${color}66">${txt}</span></td>`;
   }).join("") + `</tr>`;
 
@@ -406,25 +442,27 @@ function renderCompare() {
   }).join("") + `</tr>`;
 
   body.innerHTML = `
-    <div class="compare-scroll">
-      <table class="compare">
-        <thead><tr><th></th>${head}</tr></thead>
-        <tbody>${statusRow}${rows}${taglineRow}</tbody>
-      </table>
+    <div class="panel reveal">
+      <div class="compare-scroll">
+        <table class="compare">
+          <thead><tr><th></th>${head}</tr></thead>
+          <tbody>${statusRow}${rows}${taglineRow}</tbody>
+        </table>
+      </div>
     </div>
     ${funnyExtrasHTML(chosen)}`;
 
-  body.querySelectorAll(".col-remove").forEach(b =>
-    b.addEventListener("click", () => toggle(b.dataset.id)));
+  body.querySelectorAll(".col-remove").forEach(b => b.addEventListener("click", () => toggle(b.dataset.id)));
+  observeReveals(body);
 }
 
 function funnyExtrasHTML(chosen) {
   const legends = chosen.filter(p => p.status !== "active" && p.funny && Array.isArray(p.funny.extra) && p.funny.extra.length);
   if (!legends.length) return "";
-  return `<div class="funny-extras">` + legends.map(p => {
+  return `<div class="funny-extras">` + legends.map((p, i) => {
     const cls = p.status === "grimace" ? " grimace" : "";
     const items = p.funny.extra.map(x => `<li><span>${x.label}</span><b>${x.value}</b></li>`).join("");
-    return `<div class="fx${cls}"><h4>${p.flag||''} ${p.name} — the real numbers</h4><ul>${items}</ul></div>`;
+    return `<div class="fx${cls} reveal" style="--i:${i}"><h4>${p.flag||''} ${p.name} — the real numbers</h4><ul>${items}</ul></div>`;
   }).join("") + `</div>`;
 }
 

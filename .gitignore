@@ -3,3 +3,5 @@ node_modules/
 Thumbs.db
 scratch/
 *.log
+.agents/
+skills-lock.json
