@@ -59,13 +59,14 @@
 
   /* reveal-on-scroll */
   .reveal {
-    opacity: 0; transform: translateY(26px); filter: blur(6px);
-    transition: opacity .7s var(--ease), transform .7s var(--ease), filter .7s var(--ease);
+    opacity: 0; transform: translateY(24px);
+    transition: opacity .6s var(--ease), transform .6s var(--ease);
     transition-delay: calc(var(--i, 0) * 45ms);
+    will-change: opacity, transform;
   }
-  .reveal.in { opacity: 1; transform: none; filter: none; }
+  .reveal.in { opacity: 1; transform: none; will-change: auto; }
   @media (prefers-reduced-motion: reduce) {
-    .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+    .reveal { opacity: 1; transform: none; transition: none; }
     html { scroll-behavior: auto; }
   }
 
