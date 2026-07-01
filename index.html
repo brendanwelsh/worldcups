@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>McDonald's 2026 World Cup Cups — Tracker</title>
+<meta name="description" content="The 9 McDonald's 2026 FIFA World Cup collectible cups, each shown next to how that player is actually doing at the World Cup. Side by side." />
+<link rel="icon" href="chum-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --mcd-red: #da291c;
+    --mcd-gold: #ffc72c;
+    --grimace: #7a5cae;
+    --bg: #0e0f13;
+    --bg-2: #16171d;
+    --card: #1b1d24;
+    --card-2: #22242d;
+    --line: #2c2f3a;
+    --ink: #f4f4f6;
+    --ink-dim: #a7abb8;
+    --ink-faint: #6f7484;
+    --active: #35c759;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(0,0,0,.35);
+    --maxw: 1160px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(255,199,44,.10), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(218,41,28,.10), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+  a { color: var(--mcd-gold); }
+
+  /* ---------- Header ---------- */
+  header.hero {
+    text-align: center;
+    padding: 54px 20px 30px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,199,44,.04), transparent);
+  }
+  .kicker {
+    font-family: "Space Grotesk", sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mcd-gold);
+    margin: 0 0 12px;
+  }
+  h1.title {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: clamp(30px, 5.5vw, 54px);
+    line-height: 1.04;
+    margin: 0 auto 14px;
+    max-width: 15ch;
+    letter-spacing: -.01em;
+  }
+  h1.title .arch { color: var(--mcd-gold); }
+  .subtitle {
+    color: var(--ink-dim);
+    max-width: 60ch;
+    margin: 0 auto 20px;
+    font-size: clamp(15px, 2vw, 18px);
+  }
+  .meta-line {
+    display: inline-flex; flex-wrap: wrap; gap: 8px 10px; justify-content: center;
+    font-size: 12.5px; color: var(--ink-faint);
+  }
+  .meta-line .chip {
+    background: var(--bg-2); border: 1px solid var(--line);
+    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .meta-line .chip b { color: var(--ink-dim); font-weight: 600; }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(14,15,19,.86);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 0;
+  }
+  .controls .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .seg { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: var(--ink-dim);
+    font: inherit; font-size: 13px; font-weight: 600;
+    padding: 7px 15px; border-radius: 999px; cursor: pointer; transition: .15s;
+  }
+  .seg button.on { background: var(--mcd-gold); color: #221a00; }
+  .spacer { flex: 1 1 auto; }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px;
+    border-radius: 10px; cursor: pointer; transition: .15s;
+  }
+  .btn:hover { border-color: var(--mcd-gold); }
+  .btn.primary { background: var(--mcd-red); border-color: var(--mcd-red); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .count { font-size: 13px; color: var(--ink-faint); }
+  .count b { color: var(--mcd-gold); }
+
+  /* ---------- Gallery ---------- */
+  section { padding: 34px 0; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 18px; }
+  .section-head h2 {
+    font-family: "Space Grotesk", sans-serif; font-size: 22px; margin: 0; font-weight: 700;
+  }
+  .section-head .hint { color: var(--ink-faint); font-size: 13px; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .card {
+    position: relative; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden; cursor: pointer;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: #3a3e4c; }
+  .card.selected { border-color: var(--mcd-gold); box-shadow: 0 0 0 1px var(--mcd-gold), var(--shadow); }
+  .card .imgwrap {
+    aspect-ratio: 1 / 1; display: grid; place-items: center; padding: 14px;
+    background:
+      radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--accent, #333) 26%, transparent), transparent 70%),
+      var(--card-2);
+  }
+  .card .imgwrap img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 14px 20px rgba(0,0,0,.45)); }
+  .card .body { padding: 12px 14px 16px; border-top: 1px solid var(--line); }
+  .card .no { font-size: 11px; color: var(--ink-faint); font-family: "Space Grotesk", sans-serif; letter-spacing: .1em; }
+  .card .name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 17px; margin: 2px 0 4px; }
+  .card .sub { font-size: 12.5px; color: var(--ink-dim); display: flex; align-items: center; gap: 6px; }
+  .card .club { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
+  .card .quick { margin-top: 11px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .card .quick .q { font-size: 12px; color: var(--ink-dim); }
+  .card .quick .q b { font-family: "Space Grotesk", sans-serif; color: var(--ink); font-size: 15px; display: block; line-height: 1.1; }
+
+  .badge {
+    position: absolute; top: 10px; left: 10px; z-index: 2;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 4px 8px; border-radius: 999px; backdrop-filter: blur(4px);
+  }
+  .badge.active { background: rgba(53,199,89,.16); color: #7ee79a; border: 1px solid rgba(53,199,89,.4); }
+  .badge.retired { background: rgba(255,199,44,.16); color: var(--mcd-gold); border: 1px solid rgba(255,199,44,.4); }
+  .badge.grimace { background: rgba(122,92,174,.22); color: #c3a9ee; border: 1px solid rgba(122,92,174,.5); }
+  .tick {
+    position: absolute; top: 10px; right: 10px; z-index: 2;
+    width: 24px; height: 24px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(0,0,0,.4); display: grid; place-items: center; color: transparent; font-size: 13px;
+  }
+  .card.selected .tick { background: var(--mcd-gold); color: #221a00; border-color: var(--mcd-gold); }
+
+  /* ---------- Compare ---------- */
+  #compareSection { background: linear-gradient(180deg, var(--bg-2), transparent 40%); }
+  .compare-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  table.compare { border-collapse: collapse; width: 100%; min-width: 560px; }
+  table.compare th, table.compare td { padding: 14px 14px; text-align: center; border-bottom: 1px solid var(--line); }
+  table.compare thead th { position: relative; vertical-align: bottom; background: var(--card-2); }
+  table.compare tbody th {
+    text-align: left; font-weight: 600; color: var(--ink-dim); font-size: 13px;
+    background: var(--card-2); position: sticky; left: 0; z-index: 1; white-space: nowrap;
+  }
+  .col-player { min-width: 150px; }
+  .col-head-img { width: 74px; height: 74px; margin: 0 auto 8px; display: grid; place-items: center; }
+  .col-head-img img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0,0,0,.4)); }
+  .col-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px; }
+  .col-sub { font-size: 12px; color: var(--ink-faint); font-weight: 400; }
+  .col-remove {
+    position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink-faint);
+    cursor: pointer; font-size: 12px; line-height: 1; display: grid; place-items: center;
+  }
+  .col-remove:hover { color: var(--mcd-red); border-color: var(--mcd-red); }
+  table.compare td .val { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 700; }
+  table.compare td.funny .val { color: var(--mcd-gold); font-size: 15px; font-weight: 600; }
+  table.compare td.grimace-cell .val { color: #c3a9ee; }
+  .tagline-row td { font-size: 12.5px; color: var(--ink-dim); font-style: italic; padding-top: 6px; padding-bottom: 14px; }
+  .status-pill { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+
+  .empty { text-align: center; color: var(--ink-faint); padding: 46px 20px; border: 1px dashed var(--line); border-radius: var(--radius); }
+
+  /* legend extras under compare */
+  .funny-extras { margin-top: 16px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .funny-extras .fx { border: 1px solid rgba(255,199,44,.28); background: rgba(255,199,44,.05); border-radius: 12px; padding: 12px 14px; }
+  .funny-extras .fx.grimace { border-color: rgba(122,92,174,.4); background: rgba(122,92,174,.08); }
+  .funny-extras .fx h4 { margin: 0 0 8px; font-family: "Space Grotesk", sans-serif; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .funny-extras .fx ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 5px; }
+  .funny-extras .fx li { font-size: 13px; color: var(--ink-dim); display: flex; justify-content: space-between; gap: 10px; }
+  .funny-extras .fx li b { color: var(--ink); font-weight: 600; text-align: right; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    border-top: 1px solid var(--line); margin-top: 20px; padding: 34px 20px 48px; text-align: center;
+    color: var(--ink-faint); font-size: 13px;
+  }
+  footer .chum { width: 40px; height: 40px; opacity: .9; margin-bottom: 10px; }
+  footer .src { max-width: 70ch; margin: 10px auto 0; font-size: 12px; line-height: 1.6; }
+  footer a { color: var(--ink-dim); }
+  .disclaimer { margin-top: 14px; font-size: 11.5px; color: var(--ink-faint); max-width: 74ch; margin-inline: auto; }
+
+  @media (max-width: 560px) {
+    .card .imgwrap { aspect-ratio: 4 / 3; }
+    header.hero { padding-top: 38px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <p class="kicker" id="kicker">McDonald's × FIFA World Cup 26</p>
+  <h1 class="title">The <span class="arch">Golden Arches</span> World Cup Cup Tracker</h1>
+  <p class="subtitle" id="subtitle">Nine collectible cups. Eight footballers and a purple guy. Here's how each one is <em>actually</em> doing at the 2026 World Cup — side by side.</p>
+  <div class="meta-line" id="metaLine"></div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="seg" id="filterSeg">
+      <button data-filter="all" class="on">All 9</button>
+      <button data-filter="active">Active</button>
+      <button data-filter="legends">Legends</button>
+    </div>
+    <span class="count" id="selCount"></span>
+    <div class="spacer"></div>
+    <button class="btn" id="selectAllBtn">Compare all</button>
+    <button class="btn" id="clearBtn">Clear</button>
+    <a class="btn primary" href="#compareSection">Compare ↓</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="gallerySection">
+    <div class="section-head">
+      <h2>The cups</h2>
+      <span class="hint">Tap a cup to add it to the comparison ↓</span>
+    </div>
+    <div class="grid" id="gallery"></div>
+  </section>
+
+  <section id="compareSection">
+    <div class="section-head">
+      <h2>Side by side</h2>
+      <span class="hint" id="compareHint"></span>
+    </div>
+    <div id="compareBody"></div>
+  </section>
+</main>
+
+<footer>
+  <img class="chum" src="chum-logo.png" alt="chum" />
+  <div>Built for fun — a McDonald's collectible-cups vs. real-World-Cup-form tracker.</div>
+  <div class="src" id="sources"></div>
+  <div class="disclaimer" id="disclaimer"></div>
+</footer>
+
+<script>
+const state = { data: null, filter: "all", selected: new Set() };
+
+async function boot() {
+  try {
+    const res = await fetch("data/players.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    state.data = await res.json();
+  } catch (e) {
+    document.getElementById("gallery").innerHTML =
+      `<div class="empty">Couldn't load <code>data/players.json</code> (${e.message}).<br>Serve this over HTTP, not file://.</div>`;
+    return;
+  }
+  // default selection: all active players
+  state.data.players.filter(p => p.status === "active").forEach(p => state.selected.add(p.id));
+  renderMeta();
+  renderGallery();
+  renderCompare();
+  wireControls();
+}
+
+function renderMeta() {
+  const m = state.data.meta || {};
+  if (m.kicker) document.getElementById("kicker").textContent = m.kicker;
+  if (m.title) document.getElementById("title") && (document.getElementById("title").innerHTML = m.title);
+  if (m.subtitle) document.getElementById("subtitle").innerHTML = m.subtitle;
+  const chips = [];
+  if (m.tournament) chips.push(`<span class="chip"><b>Tournament</b> ${m.tournament}</span>`);
+  if (m.promoStart) chips.push(`<span class="chip"><b>Cups dropped</b> ${m.promoStart}</span>`);
+  if (m.statsAsOf) chips.push(`<span class="chip"><b>Stats as of</b> ${m.statsAsOf}</span>`);
+  document.getElementById("metaLine").innerHTML = chips.join("");
+
+  if (Array.isArray(m.statsSources) && m.statsSources.length) {
+    document.getElementById("sources").innerHTML =
+      "Live stats sourced from " +
+      m.statsSources.map(s => `<a href="${s.url}" target="_blank" rel="noopener">${s.label}</a>`).join(" · ") +
+      (m.statsAsOf ? ` — last updated ${m.statsAsOf}.` : ".");
+  }
+  document.getElementById("disclaimer").textContent = m.disclaimer ||
+    "Unofficial fan project. Not affiliated with or endorsed by McDonald's or FIFA. Cup images © McDonald's, used for identification/commentary. Retired legends' and Grimace's “stats” are jokes.";
+}
+
+function statusMeta(p) {
+  if (p.status === "active") return { cls: "active", label: "Active" };
+  if (p.status === "grimace") return { cls: "grimace", label: "Grimace" };
+  return { cls: "retired", label: "Legend" };
+}
+
+function quickStatsHTML(p) {
+  const keys = (state.data.statKeys || []).slice(0, 3);
+  const src = p.status === "active" ? (p.stats || {}) : ((p.funny && p.funny.stats) || {});
+  return keys.map(k => `<div class="q"><b>${fmt(src[k.key])}</b>${k.label}</div>`).join("");
+}
+function fmt(v) { return (v === undefined || v === null || v === "") ? "—" : v; }
+
+function renderGallery() {
+  const el = document.getElementById("gallery");
+  const players = state.data.players.filter(p => {
+    if (state.filter === "active") return p.status === "active";
+    if (state.filter === "legends") return p.status !== "active";
+    return true;
+  });
+  el.innerHTML = players.map(p => {
+    const sm = statusMeta(p);
+    const sel = state.selected.has(p.id) ? " selected" : "";
+    return `
+    <article class="card${sel}" data-id="${p.id}" style="--accent:${p.accent || '#333'}">
+      <span class="badge ${sm.cls}">${sm.label}</span>
+      <span class="tick">✓</span>
+      <div class="imgwrap"><img src="${p.cup}" alt="${p.name} McDonald's World Cup cup" loading="lazy" onerror="this.style.opacity=.25;this.alt='(cup image pending)';"></div>
+      <div class="body">
+        <div class="no">CUP ${String(p.cupNo).padStart(2,'0')}</div>
+        <div class="name">${p.name}</div>
+        <div class="sub"><span>${p.flag || ''}</span><span>${p.country}</span></div>
+        <div class="club">${p.club || ''}</div>
+        <div class="quick">${quickStatsHTML(p)}</div>
+      </div>
+    </article>`;
+  }).join("");
+  el.querySelectorAll(".card").forEach(c =>
+    c.addEventListener("click", () => toggle(c.dataset.id)));
+  updateCount();
+}
+
+function toggle(id) {
+  if (state.selected.has(id)) state.selected.delete(id); else state.selected.add(id);
+  renderGallery();
+  renderCompare();
+}
+function updateCount() {
+  document.getElementById("selCount").innerHTML = `<b>${state.selected.size}</b> selected`;
+}
+
+function renderCompare() {
+  const chosen = state.data.players.filter(p => state.selected.has(p.id));
+  const body = document.getElementById("compareBody");
+  document.getElementById("compareHint").textContent =
+    chosen.length ? `${chosen.length} cup${chosen.length>1?'s':''} in the ring` : "";
+  if (!chosen.length) {
+    body.innerHTML = `<div class="empty">No cups selected. Tap cups above to line them up here.</div>`;
+    return;
+  }
+  const keys = state.data.statKeys || [];
+  const head = chosen.map(p => {
+    const sm = statusMeta(p);
+    return `<th class="col-player">
+      <button class="col-remove" data-id="${p.id}" title="Remove">✕</button>
+      <div class="col-head-img"><img src="${p.cup}" alt="${p.name} cup" onerror="this.style.opacity=.25;"></div>
+      <div class="col-name">${p.name}</div>
+      <div class="col-sub">${p.flag||''} ${p.country}</div>
+    </th>`;
+  }).join("");
+
+  const rows = keys.map(k => {
+    const cells = chosen.map(p => {
+      const active = p.status === "active";
+      const src = active ? (p.stats || {}) : ((p.funny && p.funny.stats) || {});
+      const cls = active ? "" : (p.status === "grimace" ? "funny grimace-cell" : "funny");
+      return `<td class="${cls}"><span class="val">${fmt(src[k.key])}</span></td>`;
+    }).join("");
+    return `<tr><th>${k.label}</th>${cells}</tr>`;
+  }).join("");
+
+  const statusRow = `<tr><th>Status</th>` + chosen.map(p => {
+    const active = p.status === "active";
+    const txt = active ? (p.teamStatus || "In the tournament")
+                       : ((p.funny && p.funny.badge) || "Off the pitch");
+    const color = active ? "var(--active)" : (p.status === "grimace" ? "var(--grimace)" : "var(--mcd-gold)");
+    return `<td><span class="status-pill" style="background:${color}22;color:${color};border:1px solid ${color}66">${txt}</span></td>`;
+  }).join("") + `</tr>`;
+
+  const taglineRow = `<tr class="tagline-row"><th></th>` + chosen.map(p => {
+    const t = p.status === "active" ? (p.note || "") : ((p.funny && p.funny.tagline) || "");
+    return `<td>${t || ""}</td>`;
+  }).join("") + `</tr>`;
+
+  body.innerHTML = `
+    <div class="compare-scroll">
+      <table class="compare">
+        <thead><tr><th></th>${head}</tr></thead>
+        <tbody>${statusRow}${rows}${taglineRow}</tbody>
+      </table>
+    </div>
+    ${funnyExtrasHTML(chosen)}`;
+
+  body.querySelectorAll(".col-remove").forEach(b =>
+    b.addEventListener("click", () => toggle(b.dataset.id)));
+}
+
+function funnyExtrasHTML(chosen) {
+  const legends = chosen.filter(p => p.status !== "active" && p.funny && Array.isArray(p.funny.extra) && p.funny.extra.length);
+  if (!legends.length) return "";
+  return `<div class="funny-extras">` + legends.map(p => {
+    const cls = p.status === "grimace" ? " grimace" : "";
+    const items = p.funny.extra.map(x => `<li><span>${x.label}</span><b>${x.value}</b></li>`).join("");
+    return `<div class="fx${cls}"><h4>${p.flag||''} ${p.name} — the real numbers</h4><ul>${items}</ul></div>`;
+  }).join("") + `</div>`;
+}
+
+function wireControls() {
+  document.querySelectorAll("#filterSeg button").forEach(b =>
+    b.addEventListener("click", () => {
+      state.filter = b.dataset.filter;
+      document.querySelectorAll("#filterSeg button").forEach(x => x.classList.toggle("on", x === b));
+      renderGallery();
+    }));
+  document.getElementById("selectAllBtn").addEventListener("click", () => {
+    state.data.players.forEach(p => state.selected.add(p.id));
+    renderGallery(); renderCompare();
+  });
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    state.selected.clear(); renderGallery(); renderCompare();
+  });
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""
+build_cups.py — repeatable pipeline that turns source promo art into one clean,
+tightly-cropped image per cup (cups/cup-01-pulisic.png … cup-09-grimace.png).
+
+Single source of truth for the image build is scripts/cups.manifest.json. Each
+cup entry says where its pixels come from — either an individual product shot or
+a crop box out of a shared group photo — plus how to clean it up. Re-running this
+script reproduces every cup image from the originals kept in assets/.
+
+    python scripts/build_cups.py            # build every cup in the manifest
+    python scripts/build_cups.py pulisic    # (re)build one cup by id
+    python scripts/build_cups.py --no-rembg # skip background removal (faster)
+
+Manifest schema (scripts/cups.manifest.json):
+{
+  "assets_dir": "assets",
+  "out_dir": "cups",
+  "cups": [
+    {
+      "id": "pulisic", "no": 1,
+      "source": "assets/cup-pulisic-ebay.jpg",   # local file (download first) OR
+      "url": "https://.../shot.jpg",              # remote — downloaded into assets/
+      "crop": [x, y, w, h],                       # optional: crop box (group photo path)
+      "rembg": true,                              # optional: remove background (default true)
+      "pad": 0.04,                                # optional: padding as fraction of max side
+      "max_side": 1000                            # optional: longest output edge in px
+    },
+    ...
+  ]
+}
+
+Dependencies: Pillow (required), rembg (optional, for transparent cutouts).
+    pip install pillow rembg
+"""
+from __future__ import annotations
+import json, sys, io, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+MANIFEST = ROOT / "scripts" / "cups.manifest.json"
+
+try:
+    from PIL import Image
+except ImportError:
+    sys.exit("Pillow is required:  pip install pillow")
+
+
+def load_manifest() -> dict:
+    if not MANIFEST.exists():
+        sys.exit(f"No manifest at {MANIFEST}. Create it (see docstring/schema).")
+    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+
+
+def fetch(url: str, dest: Path) -> Path:
+    """Download url into dest (skipped if it already exists)."""
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  ↓ downloading {url}")
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 mcd-cups-build"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        dest.write_bytes(r.read())
+    return dest
+
+
+def remove_bg(img: Image.Image):
+    """Return an RGBA image with the background removed, or the original on failure."""
+    try:
+        from rembg import remove
+    except ImportError:
+        print("  ! rembg not installed — keeping original background")
+        return img.convert("RGBA")
+    buf = io.BytesIO()
+    img.convert("RGBA").save(buf, format="PNG")
+    out = remove(buf.getvalue())
+    return Image.open(io.BytesIO(out)).convert("RGBA")
+
+
+def autocrop(img: Image.Image, pad_frac: float) -> Image.Image:
+    """Trim to the non-transparent (or non-white) bounding box, then pad."""
+    rgba = img.convert("RGBA")
+    alpha = rgba.split()[-1]
+    bbox = alpha.getbbox()
+    if bbox is None:  # fully opaque image (rembg skipped) — trim near-white border
+        gray = rgba.convert("L")
+        mask = gray.point(lambda p: 255 if p < 245 else 0)
+        bbox = mask.getbbox()
+    if bbox:
+        rgba = rgba.crop(bbox)
+    if pad_frac > 0:
+        w, h = rgba.size
+        pad = int(max(w, h) * pad_frac)
+        canvas = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+        canvas.paste(rgba, (pad, pad), rgba)
+        rgba = canvas
+    return rgba
+
+
+def resize(img: Image.Image, max_side: int) -> Image.Image:
+    w, h = img.size
+    if max(w, h) <= max_side:
+        return img
+    scale = max_side / max(w, h)
+    return img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+
+
+def build_cup(cup: dict, cfg: dict, use_rembg: bool):
+    slug = cup["id"]
+    no = cup["no"]
+    assets = ROOT / cfg.get("assets_dir", "assets")
+    out_dir = ROOT / cfg.get("out_dir", "cups")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # locate / fetch source
+    if cup.get("url"):
+        ext = cup["url"].split("?")[0].rsplit(".", 1)[-1][:4] or "jpg"
+        src = fetch(cup["url"], assets / f"src-{slug}.{ext}")
+    elif cup.get("source"):
+        src = ROOT / cup["source"]
+        if not src.exists():
+            print(f"  ✗ {slug}: source not found: {src}")
+            return
+    else:
+        print(f"  ✗ {slug}: manifest entry needs 'url' or 'source'")
+        return
+
+    img = Image.open(src)
+    if cup.get("crop"):
+        x, y, w, h = cup["crop"]
+        img = img.crop((x, y, x + w, y + h))
+
+    if use_rembg and cup.get("rembg", True):
+        img = remove_bg(img)
+
+    img = autocrop(img, cup.get("pad", 0.04))
+    img = resize(img, cup.get("max_side", 1000))
+
+    out = out_dir / f"cup-{no:02d}-{slug}.png"
+    img.save(out)
+    print(f"  ✓ {out.relative_to(ROOT)}  ({img.size[0]}×{img.size[1]})")
+
+
+def main(argv: list[str]):
+    use_rembg = "--no-rembg" not in argv
+    only = [a for a in argv if not a.startswith("-")]
+    cfg = load_manifest()
+    cups = cfg["cups"]
+    if only:
+        cups = [c for c in cups if c["id"] in only]
+        if not cups:
+            sys.exit(f"No manifest cups matched: {only}")
+    print(f"Building {len(cups)} cup image(s)  (rembg={'on' if use_rembg else 'off'})")
+    for cup in cups:
+        build_cup(cup, cfg, use_rembg)
+    print("Done.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
