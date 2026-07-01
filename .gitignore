@@ -5,3 +5,7 @@ scratch/
 *.log
 .agents/
 skills-lock.json
+
+# Python bytecode
+__pycache__/
+*.pyc
