@@ -80,5 +80,5 @@ Unofficial fan project — **not affiliated with, sponsored by, or endorsed by M
   <br>
   <a href="https://brendanw.com"><img src="chum-logo.png" alt="chum" width="44"></a>
   <br>
-  <sub>built by <a href="https://brendanw.com">Brendan Welsh</a></sub>
+  <sub>built by <a href="https://brendanw.com">brendanwelsh</a></sub>
 </p>
